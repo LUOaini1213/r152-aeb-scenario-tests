@@ -387,6 +387,7 @@ U + 新参数在 100 ms 突发、偏移 0 时，30 个组合中 20 个超限，�
 ```bash
 python -I scripts/check_vendor.py        # 复用代码与上游一致
 python -I scripts/make_scenarios.py      # 生成 6 个网格文件
+python -I -m pytest -q tests             # 先测提交版：Python 后端重跑后 summary.json 没有 esmini 对照数据，test_backend_crosscheck_and_dt 会失败
 # 有 esmini 时加 --esmini-lib <esminiLib 路径>；没有时加 --backend python
 python -I scripts/param_search.py   --backend python --workers 8
 python -I scripts/run_all.py        --backend python --overwrite-esmini-results --workers 8   # 覆盖提交的 esmini 结果，git checkout -- results traceability.csv 可恢复
@@ -394,7 +395,6 @@ python -I scripts/run_deepening.py  --backend python --workers 8
 python -I scripts/make_traceability.py
 python -I scripts/make_tables_deepening.py
 python -I scripts/make_plots.py
-python -I -m pytest -q tests
 ```
 
 信号级（第 10 节）：

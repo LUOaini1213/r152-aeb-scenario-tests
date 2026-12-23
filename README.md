@@ -3,7 +3,7 @@
 **In English.** Closed-loop UN R152 and Euro NCAP CCR rear-end scenario tests (OpenSCENARIO / esmini, or a pure-Python backend) for the unchanged AEB state machine of my [can-bus-analyzer](https://github.com/LUOaini1213/can-bus-analyzer).
 Findings in this toy 1-D model: the upstream defaults meet the R152 impact-speed limits but not the literal 5 m/s² braking-demand requirement (12 of 19 points); a 4-value parameter change raises the simplified Euro NCAP estimate from 4.17 to 5.20 (of 5.2) but adds 18 of 245 low-speed contacts after the NCAP end condition (max 8.0 km/h) and turns a 1-frame phantom target into a 6 m/s² false brake.
 A CAN signal-level layer (DBC, E2E, timeouts, fault-injecting bus) shows a 100 ms burst pushes 30 of 330 runs over the limit with the new values.
-Limits: simulation only, idealised sensor / brake / road models, NCAP numbers are a simplified estimate, no compliance claim. Every number below is pinned to a committed CSV / JSON by `tests/test_readme_numbers.py`.
+Limits: simulation only, idealised sensor / brake / road models, NCAP numbers are a simplified estimate, no compliance claim. The numbers in the two result tables below are pinned to committed CSV / JSON files by `tests/test_readme_numbers.py`.
 
 把我自己仓库 [can-bus-analyzer](https://github.com/LUOaini1213/can-bus-analyzer)（提交 `27da004`）里的 AEB 状态机**原样复用**，放进 esmini（OpenSCENARIO / OpenDRIVE）里跑 UN R152 和 Euro NCAP 2026 的追尾场景（CCRs / CCRm / CCRb）。依次做了判定、找失效点、改参数、再验证；深化部分做了湿滑路面、示意性 HARA、SOTIF 触发条件和需求追溯矩阵。
 
@@ -65,17 +65,17 @@ Limits: simulation only, idealised sensor / brake / road models, NCAP numbers ar
 ```bash
 # 有 esmini 时把 --backend python 换成 --esmini-lib <esminiLib.dll / libesminiLib.so 的路径>
 python -I scripts/check_vendor.py; python -I scripts/make_scenarios.py
+python -I -m pytest -q tests                                              # 先测提交版；没有设置 ESMINI_LIB 时 esmini 一项跳过
 python -I scripts/param_search.py --backend python --workers 8
 python -I scripts/run_all.py --backend python --overwrite-esmini-results --workers 8
 python -I scripts/run_deepening.py --backend python --workers 8
 python -I scripts/make_traceability.py; python -I scripts/make_tables_deepening.py
 python -I scripts/make_plots.py
-python -I -m pytest -q tests                                              # 没有设置 ESMINI_LIB 时 esmini 一项跳过
 python -B -I -m pytest -q signal_level/tests -c signal_level/pytest.ini   # 信号级 39 项
 python -B -I signal_level/run_signal_level.py --workers 4                 # 信号级实验，约 22 分钟
 ```
 
-- 没有 esmini 时加 `--backend python`。提交的 `results/` 来自 esmini；`run_all.py` 用 Python 后端时要加 `--overwrite-esmini-results` 才会覆盖（`results/esmini_logs/` 始终保留），重跑后表 1–8 与提交版一致，但 R152-S45 等阈值恰好相等的点上最小车距 / 时刻会有一帧差异。用 `git checkout -- results traceability.csv` 恢复提交版。
+- 没有 esmini 时加 `--backend python`。提交的 `results/` 来自 esmini；`run_all.py` 用 Python 后端时要加 `--overwrite-esmini-results` 才会覆盖（`results/esmini_logs/` 始终保留），重跑后表 1–8 与提交版一致，但 R152-S45 等阈值恰好相等的点上最小车距 / 时刻会有一帧差异。重跑后 `summary.json` 里没有 esmini 对照数据，`test_backend_crosscheck_and_dt` 会失败；用 `git checkout -- results traceability.csv` 恢复提交版后即通过。
 - esmini 打不开含中文的绝对路径，脚本会自动以 `scenarios/` 为工作目录、用相对路径调用它。
 - 依赖：Python 3.11 及以上（作者用 3.13，CI 在 Ubuntu / Windows 上用 3.11）、matplotlib（画图）、pytest（测试），见 `requirements.txt`。esmini v3.10.2 官方二进制（MPL-2.0，[esmini/esmini](https://github.com/esmini/esmini) releases）可选，不包含在本仓库里。
 
